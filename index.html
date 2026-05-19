@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BROMK Converter</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0e1410;
+    --ink2: #3a4f42;
+    --ink3: #6b8072;
+    --paper: #f5f2ec;
+    --paper2: #ede9e1;
+    --paper3: #e2ddd4;
+    --accent: #1a5c35;
+    --accent2: #2d8a52;
+    --accent3: #c8f0d8;
+    --gold: #c4972a;
+    --gold2: #fef3d6;
+    --red: #c0392b;
+    --card: #ffffff;
+    --shadow: 0 2px 0 #c5c0b6, 0 4px 16px rgba(0,0,0,0.08);
+    --shadow2: 0 1px 0 #d0cbc1, 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  html { font-size: 16px; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(26,92,53,0.06) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(196,151,42,0.06) 0%, transparent 50%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,0,0,0.03) 39px, rgba(0,0,0,0.03) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0,0,0,0.03) 39px, rgba(0,0,0,0.03) 40px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; padding: 0 1.25rem 4rem; }
+
+  /* HEADER */
+  header {
+    padding: 2.5rem 0 2rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 2rem;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.4rem, 8vw, 3.8rem);
+    letter-spacing: -2px;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .logo .accent { color: var(--accent); }
+  .logo .dot { color: var(--gold); }
+
+  .tagline {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-top: 6px;
+  }
+
+  .header-badge {
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  /* CATEGORY TABS */
+  .cat-scroll {
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .cat-scroll::-webkit-scrollbar { display: none; }
+
+  .cats {
+    display: flex;
+    gap: 6px;
+    width: max-content;
+    padding-bottom: 2px;
+  }
+
+  .cat-btn {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border: 1.5px solid var(--paper3);
+    background: var(--card);
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--ink2);
+    transition: all 0.15s;
+    white-space: nowrap;
+    box-shadow: var(--shadow2);
+  }
+
+  .cat-btn:hover {
+    border-color: var(--accent2);
+    color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 0 var(--accent2), 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  .cat-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+    box-shadow: 0 2px 0 #0006, 0 4px 12px rgba(0,0,0,0.15);
+    transform: translateY(-1px);
+  }
+
+  /* MAIN CONVERTER CARD */
+  .converter-card {
+    background: var(--card);
+    border-radius: 16px;
+    border: 1.5px solid var(--paper3);
+    box-shadow: var(--shadow);
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .conv-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: end;
+  }
+
+  .field-group { display: flex; flex-direction: column; gap: 8px; }
+
+  .field-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink3);
+  }
+
+  .field-input {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid var(--paper3);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    outline: none;
+    transition: border 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  .field-input::-webkit-inner-spin-button,
+  .field-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .field-input:focus {
+    border-color: var(--accent2);
+    background: var(--card);
+    box-shadow: 0 0 0 3px rgba(45,138,82,0.12);
+  }
+
+  .field-select {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--paper3);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    outline: none;
+    cursor: pointer;
+    transition: border 0.2s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%233a4f42' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  .field-select:focus { border-color: var(--accent2); }
+
+  /* SWAP BUTTON */
+  .swap-col { display: flex; align-items: center; padding-bottom: 2px; }
+
+  .swap-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid var(--paper3);
+    background: var(--card);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--ink2);
+    box-shadow: var(--shadow2);
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .swap-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+    transform: rotate(180deg);
+  }
+
+  /* RESULT DISPLAY */
+  .result-block {
+    background: var(--accent);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-top: 1.5rem;
+  }
+
+  .result-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    word-break: break-all;
+  }
+
+  .result-label {
+    font-size: 13px;
+    color: var(--accent3);
+    margin-top: 6px;
+    font-weight: 400;
+  }
+
+  /* FORMULA NOTE */
+  .formula {
+    font-size: 12px;
+    color: var(--ink3);
+    margin-top: 12px;
+    font-style: italic;
+    padding: 8px 12px;
+    background: var(--paper);
+    border-radius: 8px;
+    border-left: 3px solid var(--accent2);
+  }
+
+  /* ALL RESULTS GRID */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--paper3);
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 10px;
+  }
+
+  .res-item {
+    background: var(--card);
+    border: 1.5px solid var(--paper3);
+    border-radius: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: var(--shadow2);
+  }
+
+  .res-item:hover {
+    border-color: var(--accent2);
+    transform: translateY(-2px);
+    box-shadow: 0 2px 0 var(--accent2), 0 6px 16px rgba(0,0,0,0.08);
+  }
+
+  .res-item.is-local {
+    border-color: var(--gold);
+    background: var(--gold2);
+  }
+
+  .res-item.is-local:hover {
+    border-color: var(--gold);
+    box-shadow: 0 2px 0 var(--gold), 0 6px 16px rgba(196,151,42,0.15);
+  }
+
+  .res-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+    word-break: break-all;
+  }
+
+  .res-name {
+    font-size: 11px;
+    color: var(--ink3);
+    margin-top: 4px;
+    font-weight: 400;
+  }
+
+  .my-badge {
+    display: inline-block;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    background: var(--gold);
+    color: #fff;
+    border-radius: 3px;
+    padding: 1px 5px;
+    margin-left: 5px;
+    vertical-align: middle;
+    text-transform: uppercase;
+  }
+
+  /* LOCAL UNITS LEGEND */
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--ink3);
+    margin-bottom: 12px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--gold2);
+    border: 1.5px solid var(--gold);
+    flex-shrink: 0;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem 0 0;
+    font-size: 11px;
+    color: var(--ink3);
+    letter-spacing: 1px;
+    border-top: 1px solid var(--paper3);
+    margin-top: 2rem;
+  }
+
+  footer strong { color: var(--ink); font-family: 'Syne', sans-serif; }
+
+  /* RESPONSIVE */
+  @media (max-width: 520px) {
+    .conv-row { grid-template-columns: 1fr; }
+    .swap-col { justify-content: center; }
+    .swap-btn { transform: rotate(90deg); }
+    .swap-btn:hover { transform: rotate(270deg); }
+    .field-input { font-size: 1.5rem; }
+    .result-number { font-size: 1.8rem; }
+    header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  }
+
+  input[type=number] { appearance: textfield; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="brand">
+      <div class="logo">BR<span class="accent">OM</span>K<span class="dot">.</span></div>
+      <div class="tagline">Kalkulator Penukaran Unit &mdash; Malaysia</div>
+    </div>
+    <div class="header-badge">Unit Tempatan MY</div>
+  </header>
+
+  <div class="cat-scroll">
+    <div class="cats" id="cats"></div>
+  </div>
+
+  <div class="converter-card">
+    <div class="conv-row">
+      <div class="field-group">
+        <div class="field-label">Dari</div>
+        <select class="field-select" id="fromU" onchange="calc()"></select>
+        <input class="field-input" type="number" id="valInput" value="1" step="any" oninput="calc()" placeholder="0">
+      </div>
+      <div class="swap-col">
+        <button class="swap-btn" onclick="swapUnits()" title="Tukar">⇄</button>
+      </div>
+      <div class="field-group">
+        <div class="field-label">Kepada</div>
+        <select class="field-select" id="toU" onchange="calc()"></select>
+        <div class="result-block">
+          <div class="result-number" id="rval">—</div>
+          <div class="result-label" id="runit"></div>
+        </div>
+      </div>
+    </div>
+    <div class="formula" id="formula"></div>
+  </div>
+
+  <div class="section-title">Semua Unit</div>
+  <div class="legend">
+    <div class="legend-dot"></div>
+    <span>Unit tradisional / tempatan Malaysia</span>
+  </div>
+  <div class="results-grid" id="grid"></div>
+
+  <footer>
+    <p><strong>BROMK Converter</strong> &mdash; Unit Tempatan Malaysia Termasuk</p>
+    <p style="margin-top:6px">Jengkal &bull; Hasta &bull; Depa &bull; Relung &bull; Jemba &bull; Tahil &bull; Kati &bull; Gantang &bull; Cupak &amp; Lagi</p>
+  </footer>
+</div>
+
+<script>
+const DATA = {
+  "Panjang": {
+    base: "m",
+    units: [
+      { n: "Milimeter", k: "mm", f: 0.001, local: false },
+      { n: "Sentimeter", k: "cm", f: 0.01, local: false },
+      { n: "Meter", k: "m", f: 1, local: false },
+      { n: "Kilometer", k: "km", f: 1000, local: false },
+      { n: "Inci", k: "in", f: 0.0254, local: false },
+      { n: "Kaki (feet)", k: "ft", f: 0.3048, local: false },
+      { n: "Ela / Yard", k: "yd", f: 0.9144, local: false },
+      { n: "Batu (mile)", k: "mi", f: 1609.344, local: false },
+      { n: "Batu Nautika", k: "nmi", f: 1852, local: false },
+      { n: "Jengkal", k: "jengkal", f: 0.2286, local: true },
+      { n: "Hasta", k: "hasta", f: 0.4572, local: true },
+      { n: "Depa", k: "depa", f: 1.8288, local: true },
+      { n: "Rantai (chain)", k: "rantai", f: 20.1168, local: true },
+      { n: "Kaki Melayu", k: "kaki_m", f: 0.3048, local: true },
+      { n: "Batu (Melayu lama)", k: "batu_lama", f: 1609.344, local: true },
+    ]
+  },
+  "Berat": {
+    base: "kg",
+    units: [
+      { n: "Miligram", k: "mg", f: 0.000001, local: false },
+      { n: "Gram", k: "g", f: 0.001, local: false },
+      { n: "Kilogram", k: "kg", f: 1, local: false },
+      { n: "Tan Metrik", k: "t", f: 1000, local: false },
+      { n: "Auns (oz)", k: "oz", f: 0.028349523, local: false },
+      { n: "Paun (lb)", k: "lb", f: 0.45359237, local: false },
+      { n: "Ton (UK)", k: "ton", f: 1016.047, local: false },
+      { n: "Tahil", k: "tahil", f: 0.037799, local: true },
+      { n: "Kati", k: "kati", f: 0.604790, local: true },
+      { n: "Pikul", k: "pikul", f: 60.479, local: true },
+      { n: "Bahara", k: "bahara", f: 181.437, local: true },
+      { n: "Tempayan", k: "tempayan", f: 25.4012, local: true },
+      { n: "Dram", k: "dram", f: 0.001771845, local: false },
+    ]
+  },
+  "Luas": {
+    base: "m2",
+    units: [
+      { n: "Sentimeter persegi", k: "cm2", f: 0.0001, local: false },
+      { n: "Meter persegi", k: "m2", f: 1, local: false },
+      { n: "Kilometer persegi", k: "km2", f: 1000000, local: false },
+      { n: "Hektar", k: "ha", f: 10000, local: false },
+      { n: "Kaki persegi (ft²)", k: "ft2", f: 0.09290304, local: false },
+      { n: "Ela persegi (yd²)", k: "yd2", f: 0.83612736, local: false },
+      { n: "Ekar", k: "ac", f: 4046.8564, local: false },
+      { n: "Batu persegi (mi²)", k: "mi2", f: 2589988.11, local: false },
+      { n: "Relung", k: "relung", f: 2833.1296, local: true },
+      { n: "Jemba", k: "jemba", f: 1416.5648, local: true },
+      { n: "Orlong", k: "orlong", f: 1295.4, local: true },
+      { n: "Gantang (luas)", k: "gantang_l", f: 101.17, local: true },
+      { n: "Kati (luas tanah)", k: "kati_t", f: 67.45, local: true },
+      { n: "Nalih (luas)", k: "nalih_l", f: 202.34, local: true },
+    ]
+  },
+  "Isipadu": {
+    base: "l",
+    units: [
+      { n: "Mililiter (mL)", k: "ml", f: 0.001, local: false },
+      { n: "Liter (L)", k: "l", f: 1, local: false },
+      { n: "Meter padu (m³)", k: "m3", f: 1000, local: false },
+      { n: "Cawan US (cup)", k: "cup", f: 0.2366, local: false },
+      { n: "Pint US", k: "pt", f: 0.47318, local: false },
+      { n: "Kuart US", k: "qt", f: 0.94635, local: false },
+      { n: "Galon US", k: "gal_us", f: 3.78541, local: false },
+      { n: "Galon UK (Imperial)", k: "gal_uk", f: 4.54609, local: false },
+      { n: "Sudu teh (tsp)", k: "tsp", f: 0.004929, local: false },
+      { n: "Sudu makan (tbsp)", k: "tbsp", f: 0.014787, local: false },
+      { n: "Gantang (isipadu)", k: "gantang_v", f: 4.4049, local: true },
+      { n: "Cupak", k: "cupak", f: 1.10122, local: true },
+      { n: "Nalih", k: "nalih", f: 0.55061, local: true },
+      { n: "Bambu", k: "bambu", f: 2.8824, local: true },
+      { n: "Koyan", k: "koyan", f: 2881.8, local: true },
+      { n: "Gantang UK (dry)", k: "gantang_uk", f: 4.54609, local: false },
+    ]
+  },
+  "Suhu": {
+    base: "c",
+    special: true,
+    units: [
+      { n: "Celsius (°C)", k: "c", f: 1, local: false },
+      { n: "Fahrenheit (°F)", k: "f", f: 1, local: false },
+      { n: "Kelvin (K)", k: "k", f: 1, local: false },
+      { n: "Rankine (°R)", k: "r", f: 1, local: false },
+    ]
+  },
+  "Masa": {
+    base: "s",
+    units: [
+      { n: "Milisaat", k: "ms", f: 0.001, local: false },
+      { n: "Saat", k: "s", f: 1, local: false },
+      { n: "Minit", k: "min", f: 60, local: false },
+      { n: "Jam", k: "hr", f: 3600, local: false },
+      { n: "Hari", k: "day", f: 86400, local: false },
+      { n: "Minggu", k: "wk", f: 604800, local: false },
+      { n: "Bulan (30 hari)", k: "mo", f: 2592000, local: false },
+      { n: "Tahun (365 hari)", k: "yr", f: 31536000, local: false },
+      { n: "Dekad", k: "dec", f: 315360000, local: false },
+      { n: "Abad", k: "cent", f: 3153600000, local: false },
+    ]
+  },
+  "Data Digital": {
+    base: "byte",
+    units: [
+      { n: "Bit", k: "bit", f: 0.125, local: false },
+      { n: "Byte (B)", k: "byte", f: 1, local: false },
+      { n: "Kilobyte (KB)", k: "kb", f: 1024, local: false },
+      { n: "Megabyte (MB)", k: "mb", f: 1048576, local: false },
+      { n: "Gigabyte (GB)", k: "gb", f: 1073741824, local: false },
+      { n: "Terabyte (TB)", k: "tb", f: 1099511627776, local: false },
+      { n: "Petabyte (PB)", k: "pb", f: 1125899906842624, local: false },
+      { n: "Kilobit (Kbps)", k: "kbit", f: 0.125 * 1000, local: false },
+      { n: "Megabit (Mbps)", k: "mbit", f: 0.125 * 1000000, local: false },
+      { n: "Gigabit (Gbps)", k: "gbit", f: 0.125 * 1000000000, local: false },
+    ]
+  },
+  "Kelajuan": {
+    base: "mps",
+    units: [
+      { n: "Meter per saat (m/s)", k: "mps", f: 1, local: false },
+      { n: "Kilometer per jam (km/j)", k: "kmh", f: 0.277778, local: false },
+      { n: "Batu per jam (mph)", k: "mph", f: 0.44704, local: false },
+      { n: "Knot (laut)", k: "kn", f: 0.514444, local: false },
+      { n: "Kaki per saat (fps)", k: "fps", f: 0.3048, local: false },
+      { n: "Mach (udara 20°C)", k: "mach", f: 343, local: false },
+    ]
+  },
+  "Tekanan": {
+    base: "pa",
+    units: [
+      { n: "Pascal (Pa)", k: "pa", f: 1, local: false },
+      { n: "Kilopascal (kPa)", k: "kpa", f: 1000, local: false },
+      { n: "Bar", k: "bar", f: 100000, local: false },
+      { n: "Millibar (mbar)", k: "mbar", f: 100, local: false },
+      { n: "PSI (lb/in²)", k: "psi", f: 6894.757, local: false },
+      { n: "Atmosfera (atm)", k: "atm", f: 101325, local: false },
+      { n: "mmHg (Torr)", k: "mmhg", f: 133.322, local: false },
+    ]
+  },
+  "Tenaga": {
+    base: "j",
+    units: [
+      { n: "Joule (J)", k: "j", f: 1, local: false },
+      { n: "Kilojoule (kJ)", k: "kj", f: 1000, local: false },
+      { n: "Kalori (cal)", k: "cal", f: 4.184, local: false },
+      { n: "Kilokalori (kcal)", k: "kcal", f: 4184, local: false },
+      { n: "Watt-jam (Wh)", k: "wh", f: 3600, local: false },
+      { n: "Kilowatt-jam (kWh)", k: "kwh", f: 3600000, local: false },
+      { n: "BTU (British Thermal)", k: "btu", f: 1055.06, local: false },
+      { n: "Elektron-volt (eV)", k: "ev", f: 1.60218e-19, local: false },
+    ]
+  }
+};
+
+let cat = Object.keys(DATA)[0];
+
+function fmt(n) {
+  if (isNaN(n) || !isFinite(n)) return "—";
+  const abs = Math.abs(n);
+  if (abs === 0) return "0";
+  if (abs >= 1e12 || (abs < 0.0001 && abs > 0)) return n.toExponential(4);
+  if (abs >= 1) return parseFloat(n.toPrecision(8)).toLocaleString('ms-MY', { maximumFractionDigits: 6 });
+  return parseFloat(n.toPrecision(6)).toLocaleString('ms-MY', { maximumFractionDigits: 8 });
+}
+
+function toBase(v, k) {
+  const d = DATA[cat];
+  if (d.special && cat === "Suhu") {
+    if (k === "c") return v;
+    if (k === "f") return (v - 32) * 5 / 9;
+    if (k === "k") return v - 273.15;
+    if (k === "r") return (v - 491.67) * 5 / 9;
+  }
+  const u = d.units.find(u => u.k === k);
+  return u ? v * u.f : v;
+}
+
+function fromBase(v, k) {
+  const d = DATA[cat];
+  if (d.special && cat === "Suhu") {
+    if (k === "c") return v;
+    if (k === "f") return v * 9 / 5 + 32;
+    if (k === "k") return v + 273.15;
+    if (k === "r") return (v + 273.15) * 9 / 5;
+  }
+  const u = d.units.find(u => u.k === k);
+  return u ? v / u.f : v;
+}
+
+function calc() {
+  const v = parseFloat(document.getElementById('valInput').value) || 0;
+  const fu = document.getElementById('fromU').value;
+  const tu = document.getElementById('toU').value;
+  const base = toBase(v, fu);
+  const res = fromBase(base, tu);
+  const fromUnit = DATA[cat].units.find(u => u.k === fu);
+  const toUnit = DATA[cat].units.find(u => u.k === tu);
+  document.getElementById('rval').textContent = fmt(res);
+  document.getElementById('runit').textContent = toUnit ? toUnit.n : '';
+  if (fromUnit && toUnit && fu !== tu) {
+    const oneBase = toBase(1, fu);
+    const oneRes = fromBase(oneBase, tu);
+    document.getElementById('formula').textContent =
+      `1 ${fromUnit.n} = ${fmt(oneRes)} ${toUnit.n}`;
+  } else {
+    document.getElementById('formula').textContent = '';
+  }
+  buildGrid(v, fu, base);
+}
+
+function buildGrid(v, fu, base) {
+  const g = document.getElementById('grid');
+  g.innerHTML = '';
+  DATA[cat].units.forEach(u => {
+    if (u.k === fu) return;
+    const r = fromBase(base, u.k);
+    const d = document.createElement('div');
+    d.className = 'res-item' + (u.local ? ' is-local' : '');
+    d.innerHTML = `<div class="res-val">${fmt(r)}</div><div class="res-name">${u.n}${u.local ? '<span class="my-badge">MY</span>' : ''}</div>`;
+    d.onclick = () => { document.getElementById('toU').value = u.k; calc(); };
+    g.appendChild(d);
+  });
+}
+
+function swapUnits() {
+  const f = document.getElementById('fromU');
+  const t = document.getElementById('toU');
+  const fv = f.value, tv = t.value;
+  f.value = tv; t.value = fv;
+  calc();
+}
+
+function buildCats() {
+  const c = document.getElementById('cats');
+  c.innerHTML = '';
+  Object.keys(DATA).forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'cat-btn' + (k === cat ? ' active' : '');
+    b.textContent = k;
+    b.onclick = () => {
+      cat = k;
+      document.querySelectorAll('.cat-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      buildUnits();
+      calc();
+    };
+    c.appendChild(b);
+  });
+}
+
+function buildUnits() {
+  const f = document.getElementById('fromU');
+  const t = document.getElementById('toU');
+  const us = DATA[cat].units;
+  f.innerHTML = us.map(u => `<option value="${u.k}">${u.n}${u.local ? ' ★' : ''}</option>`).join('');
+  t.innerHTML = us.map(u => `<option value="${u.k}">${u.n}${u.local ? ' ★' : ''}</option>`).join('');
+  t.selectedIndex = Math.min(1, us.length - 1);
+}
+
+buildCats();
+buildUnits();
+calc();
+</script>
+</body>
+</html>
